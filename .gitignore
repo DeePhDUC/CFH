@@ -11,3 +11,4 @@ models/
 data/uploads/
 docs/demo/
 node_modules/
+_site/

@@ -24,4 +24,7 @@ demo:             ## record the demo video to docs/demo/waterpulse-demo.mp4 (nee
 	  .venv/bin/uvicorn server.main:app --port 8767 & PID=$$!; sleep 4; \
 	.venv/bin/python docs/record_demo.py http://localhost:8767 docs/demo $(if $(PIPER),--piper $(PIPER) --voice $(VOICE)); kill $$PID
 
-.PHONY: setup data train run test e2e demo
+site:             ## build the static project website from the real data into _site/ (GitHub Pages)
+	$(PY) pipeline/build_site.py && echo "preview: python3 -m http.server -d _site 8790"
+
+.PHONY: setup data train run test e2e demo site
