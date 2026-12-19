@@ -1,6 +1,6 @@
 # 💧 WaterPulse
 
-**Project website:** https://deephduc.github.io/CFH/ · [![CI](https://github.com/DeePhDUC/CFH/actions/workflows/ci.yml/badge.svg)](https://github.com/DeePhDUC/CFH/actions/workflows/ci.yml)
+**Project website:** https://deephduc.github.io/CFH/ · **Demo video (2 min):** https://youtu.be/XPyIan02COQ · [![CI](https://github.com/DeePhDUC/CFH/actions/workflows/ci.yml/badge.svg)](https://github.com/DeePhDUC/CFH/actions/workflows/ci.yml)
 
 **Find, fix and verify broken rural water points, using open government data, machine learning, and a community repair network anyone can join.**
 
