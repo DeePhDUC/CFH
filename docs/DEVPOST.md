@@ -3,7 +3,7 @@
 **Tagline:** Predict which rural water pumps are broken today, plan the repairs that help the most people, and pay local mechanics only when the community confirms water flows.
 
 ## Inspiration
-Around a quarter of rural hand pumps in sub-Saharan Africa are broken at any given time. The data to fix this already exists: governments and NGOs have mapped 440,266 water points in the open Water Point Data Exchange. But when we queried it, **93% of the records were more than five years old.** District water officers repair blind, so families, mostly women and girls, walk hours for unsafe water while a fixable pump sits nearby.
+Governments and NGOs have mapped 440,266 rural water points in the open Water Point Data Exchange, and about one in five (92,529) was recorded as broken. But when we queried it, **93% of the records were more than five years old.** District water officers repair blind, so families, mostly women and girls, walk hours for unsafe water while a fixable pump sits nearby.
 
 ## What it does
 - **Predicts** each pump's chance of being broken today, using machine learning on 411k real inspections. Tested on held-out districts, 80% of flagged pumps really were broken (3.55× better than random).
