@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaterPulse: find, fix and verify broken rural water points</title>
+  <meta name="description" content="Open-source tool that predicts which of 440,000 rural water points are broken today, plans repairs, and pays local mechanics only when the community confirms water flows. Built on open government data (WPdx+).">
+  <meta property="og:title" content="WaterPulse: find it, fix it, prove it">
+  <meta property="og:description" content="Predicting and fixing broken rural water points with open government data. 100% open source.">
+  <meta property="og:image" content="img/1-map.png">
+  <meta name="theme-color" content="#0b5cad">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="WaterPulse home">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/><path d="M9 20h3l2-4 3 8 2-4h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      WaterPulse
+    </a>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a><a href="#map-section">Map</a><a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a><a href="#data">Data</a><a href="#open">Open source</a>
+    </nav>
+    <a class="btn small" href="https://github.com/DeePhDUC/CFH">GitHub</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <h1>Find it. Fix it. Prove it.</h1>
+        <p class="lead">Governments and NGOs have mapped <b data-stat="points">–</b> rural water points in <b data-stat="countries">–</b> countries. <b data-stat="stale_pct">–</b>% of the records are more than five years old, so nobody knows which pumps work <em>today</em>. WaterPulse predicts which ones are broken, plans the repairs that help the most people, and pays local mechanics only when the community confirms the water flows.</p>
+        <div class="cta">
+          <a class="btn primary" href="#video">Watch the 2-minute demo</a>
+          <a class="btn" href="https://github.com/DeePhDUC/CFH">View the code</a>
+        </div>
+        <dl class="kpis" aria-label="Key numbers from the data">
+          <div><dt>water points analysed</dt><dd data-stat="points">–</dd></div>
+          <div class="bad"><dt>likely broken today (model)</dt><dd data-stat="likely_broken_now">–</dd></div>
+          <div class="warn"><dt>not checked in 5+ years</dt><dd data-stat="stale_over_5y">–</dd></div>
+          <div class="bad"><dt>people relying on likely-broken points*</dt><dd data-stat="people_at_risk">–</dd></div>
+        </dl>
+        <p class="fine">* Served population of each likely-broken point, capped at its design capacity. Nearby points can serve the same people, so this is an upper bound. Built <span data-stat="built_at">–</span> from the committed dataset.</p>
+      </div>
+    </section>
+
+    <section id="problem" class="wrap two">
+      <div>
+        <h2>The problem nobody has solved</h2>
+        <p>Around one in five water points in this data was recorded as broken (<b data-stat="reported_broken">–</b>). But the records are old: half were last checked more than <b data-stat="median_years_since_report">–</b> years ago. A district water office typically has a small repair budget, one or two mechanics and a motorbike, and a spreadsheet that's years out of date.</p>
+        <p>So repairs happen by guesswork. Broken pumps stay broken for months, and families, usually women and girls, walk hours for water that is often unsafe. Re-surveying every point to find out which ones are broken costs more than most districts can spend.</p>
+      </div>
+      <div class="card stat-card">
+        <p class="big"><span data-stat="inspection.wasted_visits_avoided_pct">–</span>%</p>
+        <p><b>fewer wasted field visits.</b> To find 100 broken water points, random checks need about <b data-stat="inspection.random_visits">–</b> visits. Following WaterPulse's risk list needs about <b data-stat="inspection.targeted_visits">–</b>.</p>
+        <p class="fine">From held-out validation on districts the model never saw (see Evidence).</p>
+      </div>
+    </section>
+
+    <section id="video" class="wrap">
+      <h2>Demo</h2>
+      <video controls preload="metadata" poster="img/1-map.png" src="assets/waterpulse-demo.mp4">
+        Your browser can't play this video. <a href="assets/waterpulse-demo.mp4">Download it</a>.
+      </video>
+      <p><a href="https://youtu.be/XPyIan02COQ">Watch on YouTube</a></p>
+      <p class="fine">Screen recording of the real app running on the real data, narrated by open-source text-to-speech (Piper). The people and the sponsor in the demo are fictional, and the repair photo is a labelled placeholder.</p>
+    </section>
+
+    <section id="map-section" class="wrap">
+      <h2>Where water points are likely broken today</h2>
+      <p>Each circle aggregates the water points in a 0.2° cell (about 22 km). Its colour is the average predicted chance of being broken today, and its size the number of points. Click a circle for the numbers.</p>
+      <div class="legend" aria-label="Legend"><span><i class="dot r"></i>≥ 70%</span><span><i class="dot a"></i>30–70%</span><span><i class="dot g"></i>&lt; 30%</span></div>
+      <div id="map" class="map" role="region" aria-label="Interactive map of predicted breakdown risk across 19 countries"></div>
+    </section>
+
+    <section id="how" class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Predict</h3><p>A gradient-boosted model trained on <b data-model="rows_labelled">–</b> real inspections estimates each point's chance of being broken today. It uses age, pump technology, management, user fees, past breakdowns, remoteness and how many neighbours have failed.</p></li>
+        <li><h3>Prioritise</h3><p>Districts and pumps are ranked by the people who would regain water. Working pumps likely to fail next are flagged for preventive maintenance, and <em>smart inspection</em> sends surveyors where the model is least sure.</p></li>
+        <li><h3>Plan</h3><p>A route planner (an orienteering problem: greedy insertion plus 2-opt) picks and orders a mechanic's one-day trip to restore water to the most people within a driving budget.</p></li>
+        <li><h3>Report</h3><p>Anyone can update a point: the offline-capable web app, plain SMS or a free USSD menu on any phone (English, French, Swahili), or KoboToolbox/ODK forms. Every broken report opens a repair job.</p></li>
+        <li><h3>Fix together</h3><p>Volunteers give time, local mechanics earn, sponsors pledge to a specific pump. Teams add photo evidence; the server checks the file type and strips camera metadata.</p></li>
+        <li><h3>Prove it</h3><p>Money is released only after two people outside the repair team confirm water flows, with optional GPS checks. Team members can't verify or fund their own job. Everything goes on a public ledger.</p></li>
+      </ol>
+      <div class="shots">
+        <figure><img src="img/3-plan.png" alt="Trip planner showing a numbered one-day repair route near Arua, Uganda" loading="lazy"><figcaption>One-day repair trip planner</figcaption></figure>
+        <figure><img src="img/6-job.png" alt="A repair job with team, sponsor pledge and verification status" loading="lazy"><figcaption>Fix-It Board job</figcaption></figure>
+        <figure><img src="img/13-district-sheet.png" alt="Printable district action sheet listing repair priorities" loading="lazy"><figcaption>Printable district action sheet</figcaption></figure>
+        <figure><img src="img/9-mobile-fr.png" alt="The app on a phone, in French" loading="lazy"><figcaption>Works on phones, in English, French and Swahili</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="evidence" class="wrap">
+      <h2>Does the prediction work?</h2>
+      <p>We validated honestly. <b data-model="validation">–</b>: the model is always scored on places it has never seen. Random train/test splits would flatter it, because neighbouring pumps are similar.</p>
+      <div class="grid3">
+        <div class="card metric"><p class="big" data-metric="auc">–</p><p>ROC AUC on held-out districts</p><p class="fine">Baseline using each country's breakdown rate: <span data-metric="baseline_country_rate_auc">–</span></p></div>
+        <div class="card metric"><p class="big" data-metric="precision_top10pct" data-pct>–</p><p>of the 10% riskiest points flagged really were broken</p><p class="fine">Base rate: <span data-metric="base_rate" data-pct>–</span></p></div>
+        <div class="card metric"><p class="big"><span data-metric="lift_top10pct">–</span>×</p><p>better than random inspection</p><p class="fine">Brier score: <span data-metric="brier">–</span></p></div>
+      </div>
+      <div class="two">
+        <div>
+          <h3>What predicts a breakdown</h3>
+          <ul id="importance" class="bars" aria-label="Permutation importance of model features"></ul>
+          <p class="fine">Permutation importance (drop in AUC when a feature is shuffled).</p>
+        </div>
+        <div>
+          <h3>What we deliberately left out</h3>
+          <p>Some WPdx columns are calculated <em>after</em> a pump's status is known. Leaving them in gives a fake 99% accuracy. We removed them from the model and use them only to estimate impact:</p>
+          <p id="leakage" class="tags"></p>
+          <h3>Honest limitations</h3>
+          <ul>
+            <li>"Broken today" is an estimate projected from old inspections; every community report replaces it with a real observation.</li>
+            <li>Verification can still be gamed with fake contacts or spoofed GPS. SMS/USSD, GPS and photos make it harder, not impossible.</li>
+            <li>No real money moves yet: payouts are recorded for a partner NGO or mobile-money service to pay.</li>
+            <li>Route distances are straight-line × 1.35 unless a self-hosted OSRM road-routing server is configured.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="wrap">
+      <h2>The data, by country</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Water points by country"><table id="countries"><thead><tr><th>Country</th><th class="n">Water points</th><th class="n">Recorded broken</th><th class="n">Likely broken today</th><th class="n">Stale (5+ yrs)</th><th class="n">People relying on likely-broken points*</th></tr></thead><tbody></tbody></table></div>
+      <h2 class="mt">Where to act first: top districts</h2>
+      <label class="filter">Country <select id="district-country"><option value="">All countries</option></select></label>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Top districts"><table id="districts"><thead><tr><th>#</th><th>District</th><th>Region</th><th>Country</th><th class="n">Water points</th><th class="n">Likely broken</th><th class="n">People relying on them*</th></tr></thead><tbody></tbody></table></div>
+      <p class="fine">Download everything: <a href="data/countries.json">countries.json</a> · <a href="data/districts.json">districts.json</a> · <a href="data/grid.json">grid.json</a> · <a href="data/model.json">model.json</a> · <a href="data/stats.json">stats.json</a>. The full 440k-point dataset is in the repo (<code>data/processed/points.parquet</code>), with CSV/GeoJSON exports in the app.</p>
+    </section>
+
+    <section id="open" class="wrap two">
+      <div>
+        <h2>Open source, built to be adopted</h2>
+        <ul>
+          <li><b>Self-hostable:</b> one Python server, a single SQLite file, no paid services or API keys. Data can stay in-country.</li>
+          <li><b>Plugs into existing tools:</b> REST API (OpenAPI), signed webhooks, SMS and USSD gateways, KoboToolbox/ODK, CSV/GeoJSON exports.</li>
+          <li><b>Gives data back:</b> community reports export in the WPdx standard, so the global dataset gets fresher.</li>
+          <li><b>Tested:</b> 30 automated tests plus a browser test of the whole repair loop, run by GitHub Actions on every push.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Run it yourself</h3>
+<pre><code>git clone https://github.com/DeePhDUC/CFH.git
+cd CFH
+make setup   # about a minute
+make run     # http://localhost:8000</code></pre>
+        <p>Contributions welcome, especially translations, field feedback from water engineers and district officers, and pilots. See <a href="https://github.com/DeePhDUC/CFH/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p><b>Data:</b> <a href="https://www.waterpointdata.org">Water Point Data Exchange (WPdx+)</a>, compiled from government ministries and NGOs, published as open data. Please credit WPdx and the original sources. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="https://leafletjs.com">Leaflet</a>.</p>
+    <p>WaterPulse is MIT-licensed and was built for the Code for Humanity hackathon. Figures on this page are model estimates and historic records, not live field observations.</p>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
