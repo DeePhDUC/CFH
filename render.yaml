@@ -1,0 +1,12 @@
+# One-click deploy to Render's free tier (https://render.com): New > Blueprint > this repo.
+# Untested by the authors. The Dockerfile builds the SQLite database from committed data.
+# The free tier has an ephemeral disk: community reports reset on redeploy. Attach a disk for a pilot.
+services:
+  - type: web
+    name: waterpulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: WATERPULSE_VERIFICATIONS_REQUIRED
+        value: "2"

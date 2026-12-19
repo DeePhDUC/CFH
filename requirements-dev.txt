@@ -1,0 +1,3 @@
+-r requirements.txt
+# Browser end-to-end tests and demo-video recording (optional)
+playwright==1.66.0

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaterPulse — find and fix broken water points</title>
+  <meta name="description" content="Open-source tool that predicts which rural water points are broken, plans repair trips, and connects volunteers, local mechanics and sponsors to fix them.">
+  <meta name="theme-color" content="#0b5cad">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/><path d="M9 20h3l2-4 3 8 2-4h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 class="brand-name">WaterPulse</h1>
+    </div>
+    <nav class="tabs" aria-label="Main">
+      <button data-view="map" class="active" data-i18n="nav.map">Map</button>
+      <button data-view="plan" data-i18n="nav.plan">Plan trip</button>
+      <button data-view="jobs" data-i18n="nav.jobs">Fix-It Board</button>
+      <button data-view="report" data-i18n="nav.report">Report</button>
+      <button data-view="join" data-i18n="nav.join">Join</button>
+      <button data-view="impact" data-i18n="nav.impact">Impact</button>
+      <button data-view="integrations" data-i18n="nav.integrations">Integrations</button>
+    </nav>
+    <div class="top-right">
+      <span id="net" class="net" title="Connection status"></span>
+      <label class="sr-only" for="lang">Language</label>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="sw">Kiswahili</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="ribbon" aria-label="Key numbers">
+    <div><b id="s-points">–</b><span data-i18n="stat.points">water points tracked</span></div>
+    <div class="bad"><b id="s-broken">–</b><span data-i18n="stat.broken">likely broken now</span></div>
+    <div class="warn"><b id="s-stale">–</b><span data-i18n="stat.stale">not checked in 5+ years</span></div>
+    <div class="good"><b id="s-fixed">–</b><span data-i18n="stat.fixed">repairs verified</span></div>
+    <div class="good"><b id="s-restored">–</b><span data-i18n="stat.restored">people with water restored</span></div>
+  </section>
+
+  <main id="main">
+    <!-- MAP -->
+    <section id="view-map" class="view active">
+      <div class="map-layout">
+        <div class="side" role="region" aria-label="Filters and priorities">
+          <label for="country" data-i18n="map.country">Country</label>
+          <select id="country"><option value="">All countries</option></select>
+          <div class="legend" aria-label="Legend">
+            <span><i class="dot r"></i><span data-i18n="legend.high">Likely broken (≥70%)</span></span>
+            <span><i class="dot a"></i><span data-i18n="legend.mid">At risk (30–70%)</span></span>
+            <span><i class="dot g"></i><span data-i18n="legend.low">Likely working</span></span>
+          </div>
+          <h2 class="side-h" data-i18n="map.where">Where to act first</h2>
+          <p class="hint" data-i18n="map.whereHint">Regions ranked by people relying on likely-broken water points.</p>
+          <ol id="regions" class="regions"></ol>
+          <div id="region-tools" class="region-tools"></div>
+          <div id="detail" class="detail" aria-live="polite"></div>
+        </div>
+        <div id="map" class="map" role="application" aria-label="Map of water points"></div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="view-plan" class="view">
+      <div class="map-layout">
+        <div class="side" role="region" aria-label="Trip settings">
+          <h2 data-i18n="plan.title">Plan a one-day repair trip</h2>
+          <p class="hint" data-i18n="plan.hint">Click the map to set the mechanic's base (or use your location). WaterPulse picks the repairs that bring water back to the most people within your driving budget.</p>
+          <button id="use-loc" class="secondary" data-i18n="plan.useLoc">Use my location</button>
+          <label><span data-i18n="plan.goal">Goal for the day</span>
+            <select id="plan-mode">
+              <option value="repair" data-i18n="plan.modeRepair">Repair likely-broken pumps</option>
+              <option value="inspect" data-i18n="plan.modeInspect">Smart inspection: check the pumps we're least sure about</option>
+            </select></label>
+          <div class="row">
+            <label><span data-i18n="plan.km">Driving budget (km, round trip)</span><input id="plan-km" type="number" value="120" min="5" max="1000"></label>
+            <label><span data-i18n="plan.stops">Max repairs</span><input id="plan-stops" type="number" value="6" min="1" max="25"></label>
+          </div>
+          <p id="plan-base" class="hint"></p>
+          <button id="plan-go" class="primary" disabled data-i18n="plan.go">Plan the trip</button>
+          <div id="plan-result" aria-live="polite"></div>
+        </div>
+        <div id="plan-map" class="map" role="application" aria-label="Trip planning map"></div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section id="view-jobs" class="view pad">
+      <div class="head-row">
+        <h2 data-i18n="jobs.title">Fix-It Board</h2>
+        <select id="job-filter" aria-label="Filter jobs">
+          <option value="">All active</option>
+          <option value="open">Open — needs a team</option>
+          <option value="in_progress">In progress</option>
+          <option value="awaiting_verification">Needs community verification</option>
+          <option value="verified">Verified repairs</option>
+        </select>
+      </div>
+      <p class="hint" data-i18n="jobs.hint">Every broken report opens a job. Volunteers and local mechanics team up; sponsors pledge; money is released only after two people outside the team confirm the water flows.</p>
+      <div id="jobs" class="cards"></div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="view-report" class="view pad narrow">
+      <h2 data-i18n="report.title">Report a water point</h2>
+      <form id="report-form" class="card">
+        <label><span data-i18n="report.id">Water point ID</span><input id="r-id" type="number" inputmode="numeric" required min="1"></label>
+        <fieldset class="big-choice">
+          <legend data-i18n="report.q">Is it giving water right now?</legend>
+          <label class="choice good"><input type="radio" name="r-status" value="working" required><span data-i18n="report.working">Yes, working</span></label>
+          <label class="choice bad"><input type="radio" name="r-status" value="broken"><span data-i18n="report.broken">No, broken</span></label>
+        </fieldset>
+        <label><span data-i18n="report.note">What is wrong? (optional)</span><input id="r-note" maxlength="500"></label>
+        <label><span data-i18n="report.name">Your name (optional)</span><input id="r-name" maxlength="80"></label>
+        <button class="primary" type="submit" data-i18n="report.send">Send report</button>
+        <p class="hint" data-i18n="report.offline">No internet? Your report is saved on this phone and sent automatically when you reconnect.</p>
+      </form>
+      <div class="card sms">
+        <h3 data-i18n="report.smsTitle">No smartphone? Use SMS</h3>
+        <p data-i18n="report.smsBody">Text one of these to your local WaterPulse number:</p>
+        <code>BROKEN 12345 handle snapped</code>
+        <code>WORKING 12345</code>
+        <code>STATUS 12345</code>
+        <p class="hint">Français: CASSE / MARCHE / ETAT · Kiswahili: IMEHARIBIKA / INAFANYA / HALI</p>
+      </div>
+      <div class="card sms">
+        <h3 data-i18n="report.ussdTitle">Or dial the free USSD menu</h3>
+        <p data-i18n="report.ussdBody">Works on every phone, no credit or internet needed. Dial your local WaterPulse code (for example *384*1234#) and follow the menu in English, Kiswahili or French.</p>
+      </div>
+    </section>
+
+    <!-- JOIN -->
+    <section id="view-join" class="view pad narrow">
+      <div id="profile"></div>
+      <form id="join-form" class="card">
+        <h2 data-i18n="join.title">Join the repair network</h2>
+        <label><span data-i18n="join.name">Name</span><input id="j-name" required maxlength="80"></label>
+        <label><span data-i18n="join.contact">Phone or email (private)</span><input id="j-contact" maxlength="120"></label>
+        <fieldset>
+          <legend data-i18n="join.how">How do you want to help?</legend>
+          <label class="choice"><input type="radio" name="j-mode" value="volunteer" checked><span data-i18n="join.volunteer">Volunteer my time</span></label>
+          <label class="choice"><input type="radio" name="j-mode" value="paid"><span data-i18n="join.paid">Earn — I'm a local mechanic / pump minder</span></label>
+          <label class="choice"><input type="radio" name="j-mode" value="both"><span data-i18n="join.both">Both</span></label>
+          <label class="choice"><input type="radio" name="j-mode" value="sponsor"><span data-i18n="join.sponsor">Sponsor repairs</span></label>
+        </fieldset>
+        <fieldset class="skills">
+          <legend data-i18n="join.skills">Skills</legend>
+          <label><input type="checkbox" value="mechanic"> mechanic</label>
+          <label><input type="checkbox" value="plumber"> plumber</label>
+          <label><input type="checkbox" value="driver"> driver / transport</label>
+          <label><input type="checkbox" value="organiser"> community organiser</label>
+          <label><input type="checkbox" value="supplier"> spare-parts supplier</label>
+          <label><input type="checkbox" value="data"> data / mapping</label>
+        </fieldset>
+        <button class="primary" type="submit" data-i18n="join.go">Join</button>
+      </form>
+      <div id="leaderboard" class="card"></div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="view-impact" class="view pad">
+      <h2 data-i18n="impact.title">Impact & transparency</h2>
+      <div class="grid2">
+        <div class="card" id="model-card"></div>
+        <div class="card"><h3 data-i18n="impact.ledger">Public ledger</h3><p class="hint" data-i18n="impact.ledgerHint">Every report, pledge, verification and payout — open to everyone.</p><ul id="ledger" class="ledger"></ul></div>
+      </div>
+      <div class="card" id="countries-table"></div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section id="view-integrations" class="view pad">
+      <h2 data-i18n="int.title">Open integrations</h2>
+      <p class="hint">Everything is open source (MIT) and open data. Plug WaterPulse into the tools governments and NGOs already use.</p>
+      <div class="cards">
+        <div class="card"><h3>REST API</h3><p>Full interactive documentation (OpenAPI).</p><a class="btn" href="/docs" target="_blank" rel="noopener">Open API docs</a></div>
+        <div class="card"><h3>SMS gateway</h3><p>Point any SMS gateway (RapidPro / TextIt, FrontlineSMS, SMSSync, Africa's Talking, Twilio) at:</p><code>POST /api/sms/inbound</code><p class="hint">Add <code>?format=twiml</code> for TwiML replies.</p></div>
+        <div class="card"><h3>USSD menu</h3><p>Menu for any phone, in English, Kiswahili and French. Point a USSD gateway (Africa's Talking, Hubtel, Arkesel…) at:</p><code>POST /api/ussd</code></div>
+        <div class="card"><h3>District action sheet</h3><p>A printable one-page plan (repair priorities, preventive maintenance, open jobs) for district water offices that work on paper.</p><a class="btn" href="/district?country=Uganda&adm1=Northern" target="_blank" rel="noopener">Example: Northern Uganda</a></div>
+        <div class="card"><h3>Road routing (optional)</h3><p>Set <code>WATERPULSE_OSRM_URL</code> to a self-hosted <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a> server (OpenStreetMap data) for real road distances in trip plans. It falls back to straight-line estimates when the server is unavailable.</p></div>
+        <div class="card"><h3>KoboToolbox / ODK</h3><p>Offline field forms for enumerators, in English, French and Swahili.</p><a class="btn" href="/api/xlsform">Download XLSForm</a><p class="hint">REST service URL: <code>/api/integrations/kobo?secret=…</code></p></div>
+        <div class="card"><h3>Open data exports</h3><p>For Excel, QGIS, ArcGIS and district planning.</p><a class="btn" id="exp-csv" href="/api/export/points.csv?min_risk=0.5">CSV</a> <a class="btn" id="exp-geo" href="/api/export/points.geojson">GeoJSON</a></div>
+        <div class="card"><h3>Give back to WPdx</h3><p>Community reports in the Water Point Data Exchange standard — closing the loop on stale data.</p><a class="btn" href="/api/export/wpdx-reports.csv">WPdx CSV</a></div>
+        <div class="card"><h3>Webhooks</h3><p>Real-time signed events (HMAC-SHA256) to Slack, n8n, a government dashboard, or a mobile-money payout service.</p>
+          <form id="hook-form"><input id="hook-url" type="url" placeholder="https://example.org/hook" required><button class="secondary">Subscribe</button></form>
+          <div id="hook-out" class="hint"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" hidden><div class="modal-box"><button class="close" aria-label="Close">×</button><div id="modal-body"></div></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="foot">Data: <a href="https://www.waterpointdata.org" target="_blank" rel="noopener">Water Point Data Exchange (WPdx+)</a> · Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Open source (MIT)</footer>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

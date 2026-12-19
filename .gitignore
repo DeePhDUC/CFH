@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+models/
+.env
+data/uploads/
+docs/demo/
+node_modules/

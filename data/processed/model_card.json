@@ -1,0 +1,148 @@
+{
+  "trained_at": "2026-12-15T00:57:10+00:00",
+  "rows_scored": 440266,
+  "rows_labelled": 411348,
+  "countries": [
+    "Bangladesh",
+    "Central African Republic",
+    "Eswatini",
+    "Ethiopia",
+    "Ghana",
+    "Guatemala",
+    "Haiti",
+    "India",
+    "Kenya",
+    "Liberia",
+    "Malawi",
+    "Nigeria",
+    "Rwanda",
+    "Sierra Leone",
+    "South Sudan",
+    "Tanzania",
+    "Uganda",
+    "Zambia",
+    "Zimbabwe"
+  ],
+  "validation": "5-fold GroupKFold holding out whole districts (adm2)",
+  "metrics": {
+    "auc": 0.8428,
+    "average_precision": 0.6659,
+    "brier": 0.1195,
+    "base_rate": 0.2249,
+    "baseline_country_rate_auc": 0.6729,
+    "precision_top10pct": 0.7987,
+    "lift_top10pct": 3.55
+  },
+  "features": [
+    "water_source_clean",
+    "water_tech_clean",
+    "management_clean",
+    "pay_clean",
+    "clean_country_name",
+    "is_urban",
+    "age",
+    "years_since_rehab",
+    "log_dist_primary",
+    "log_dist_secondary",
+    "log_dist_tertiary",
+    "log_dist_city",
+    "log_dist_town",
+    "log_local_pop",
+    "usage_cap",
+    "prior_reports",
+    "prior_broken_share",
+    "nbr_broken_share",
+    "nbr_count_5km",
+    "install_year_missing"
+  ],
+  "excluded_for_leakage": [
+    "served_population",
+    "pressure",
+    "crucialness",
+    "rehab_priority",
+    "cluster_size"
+  ],
+  "permutation_importance_auc": [
+    {
+      "feature": "nbr_broken_share",
+      "importance": 0.1147
+    },
+    {
+      "feature": "clean_country_name",
+      "importance": 0.0785
+    },
+    {
+      "feature": "pay_clean",
+      "importance": 0.0623
+    },
+    {
+      "feature": "management_clean",
+      "importance": 0.0338
+    },
+    {
+      "feature": "water_tech_clean",
+      "importance": 0.0316
+    },
+    {
+      "feature": "log_local_pop",
+      "importance": 0.0299
+    },
+    {
+      "feature": "water_source_clean",
+      "importance": 0.0154
+    },
+    {
+      "feature": "years_since_rehab",
+      "importance": 0.0144
+    },
+    {
+      "feature": "log_dist_city",
+      "importance": 0.0087
+    },
+    {
+      "feature": "age",
+      "importance": 0.0086
+    },
+    {
+      "feature": "log_dist_town",
+      "importance": 0.0076
+    },
+    {
+      "feature": "log_dist_primary",
+      "importance": 0.0071
+    },
+    {
+      "feature": "log_dist_secondary",
+      "importance": 0.0056
+    },
+    {
+      "feature": "log_dist_tertiary",
+      "importance": 0.0046
+    },
+    {
+      "feature": "prior_broken_share",
+      "importance": 0.0037
+    },
+    {
+      "feature": "nbr_count_5km",
+      "importance": 0.0028
+    },
+    {
+      "feature": "prior_reports",
+      "importance": 0.0014
+    },
+    {
+      "feature": "usage_cap",
+      "importance": 0.0003
+    },
+    {
+      "feature": "is_urban",
+      "importance": 0.0002
+    },
+    {
+      "feature": "install_year_missing",
+      "importance": 0.0
+    }
+  ],
+  "data_source": "Water Point Data Exchange (WPdx+), https://www.waterpointdata.org"
+}
